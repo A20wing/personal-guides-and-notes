@@ -56,7 +56,7 @@ This project is open-sourced under the MIT License.
 
 ## 🛠️ 自作ツール：KoboldAI Lite 完全日本語翻訳スクリプト ダウンロード・リダイレクト
 > [!TIP]
-> ### 🚀 [👉 ここをクリック：KoboldAI Lite 日本語翻訳スクリプトをワンクリックでインストール]((https://github.com/A20wing/personal-guides-and-notes/raw/f60b4fc704927614de8e0048513075cfd384a4cc/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/scripts/KoboldCpp%20(KoboldAI%20Lite%20v1.124)%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E5%8C%96%201.3.user.js)
+> ### 🚀 [👉 ここをクリック：KoboldAI Lite 日本語翻訳スクリプトをワンクリックでインストール](https://github.com/A20wing/personal-guides-and-notes/raw/f60b4fc704927614de8e0048513075cfd384a4cc/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/scripts/KoboldCpp%20(KoboldAI%20Lite%20v1.124)%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E5%8C%96%201.3.user.js)
 > *（※注：ブラウザに **Tampermonkey（拡張機能）** がインストールされていることを確認してください。上のリンクをクリックすると、3秒後にインストール確認画面が自動的に表示されます）*
 
 ## 🛠️ Самодельный инструмент: Ссылка на скачивание скрипта полного перевода KoboldAI Lite на русский язык
@@ -66,7 +66,7 @@ This project is open-sourced under the MIT License.
 
 ## 🛠️ Herramienta casera: Enlace de descarga del script de traducción completa al español de KoboldAI Lite
 > [!TIP]
-> ### 🚀 [👉 Haz clic aquí: Instalar en un clic el script de traducción al español (Latinoamérica) para KoboldAI Lite]((https://github.com/A20wing/personal-guides-and-notes/raw/f60b4fc704927614de8e0048513075cfd384a4cc/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/scripts/KoboldCpp%20(KoboldAI%20Lite%20v1.124)%20-%20Traducci%C3%B3n%20al%20espa%C3%B1ol%20v1.3.user.js)
+> ### 🚀 [👉 Haz clic aquí: Instalar en un clic el script de traducción al español (Latinoamérica) para KoboldAI Lite](https://github.com/A20wing/personal-guides-and-notes/raw/f60b4fc704927614de8e0048513075cfd384a4cc/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/scripts/KoboldCpp%20(KoboldAI%20Lite%20v1.124)%20-%20Traducci%C3%B3n%20al%20espa%C3%B1ol%20v1.3.user.js)
 > *(Nota: Asegúrate de tener instalada la extensión **Tampermonkey** en tu navegador; al hacer clic en el enlace de arriba, la ventana de confirmación de instalación aparecerá automáticamente en 3 segundos)*
 
 ## 🛠️ Outil maison : Lien de téléchargement du script de traduction complète en français pour KoboldAI Lite
