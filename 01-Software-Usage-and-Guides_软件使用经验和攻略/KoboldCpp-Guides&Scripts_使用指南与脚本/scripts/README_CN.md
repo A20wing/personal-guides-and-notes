@@ -1,6 +1,6 @@
 # KoboldCpp 全选项汉化油猴脚本/网页端多语言脚本
 
-**简体中文** | [English](README_EN.md)
+**简体中文** | [English](README.md)
 
 本仓库用于存放 **KoboldCpp** 网页端（http://localhost:5001/）的多语言本地化油猴脚本（主打**全选项简体中文汉化**）。无需修改原程序文件，只需下载脚本并加载到油猴（Tampermonkey）中，即可将本地运行的 KoboldCpp 网页界面完整翻译为中文。 
 
