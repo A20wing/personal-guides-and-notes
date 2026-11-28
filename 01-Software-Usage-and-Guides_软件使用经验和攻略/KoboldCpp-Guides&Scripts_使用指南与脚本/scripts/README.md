@@ -19,9 +19,9 @@ Make sure you have a Userscript manager extension installed in your browser (sup
 
 * Recommended: **Tampermonkey** or **Violentmonkey**.
 
-#### Step 2: Download the Script
+#### Step 2: Download the Script (Scroll down to the bottom for direct download links 👇)⬇️
 
-1. Locate the desired script file in this repository (e.g., koboldcpp-zh-CN.user.js).
+1. Locate the desired script file in this repository (e.g., `KoboldCpp (KoboldAI Lite v1.124) zh-CN-1.3.user.js` for Simplified Chinese).
 2. Click on the file, then click the **Raw** (or download) button in the top-right corner to save it locally.
 
 #### Step 3: Load into Tampermonkey
