@@ -46,10 +46,6 @@ javascript
 
 // @match        http://localhost:您的端口号/*
 
-请谨慎使用此类代码。
-
-将代码文本复制到剪贴板。
-
 #### 🤝 反馈与贡献
 
 由于 KoboldCpp 迭代较快，若新版本中出现漏翻的选项、文本错位或需要补充其他语言翻译，欢迎随时提交 **Issue** 或 **Pull Request** 共同完善！ 
