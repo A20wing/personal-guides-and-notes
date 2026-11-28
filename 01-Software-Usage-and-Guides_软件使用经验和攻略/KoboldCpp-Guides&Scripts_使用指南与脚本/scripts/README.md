@@ -34,7 +34,7 @@
 #### 第四步：打开网页生效
 
 1. 启动您的 KoboldCpp 程序。
-2. 在浏览器中访问默认网页端地址：http://localhost:5001/。
+2. 在浏览器中访问默认网页端地址：http://localhost:5001/
 3. 确保油猴面板中该脚本处于**已开启**状态，刷新页面即可看到全汉化界面。
 
 #### ⚙️ 自定义端口说明
@@ -52,4 +52,9 @@ javascript
 
 #### 📄 开源协议
 
-本项目采用 MIT License 开源。
+本项目采用 MIT License 开源
+
+## 🛠️ 自制工具：KoboldAI Lite 全量深度汉化脚本下载跳转
+> [!TIP]
+> ### 🚀 [👉 点击这里：一键安装 KoboldAI Lite 深度汉化脚本]([【贴入你复制的Raw链接】](https://github.com/A20wing/personal-guides-and-notes/blob/5dcfcc4fff09749d201f03ff3fed282be304a625/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/scripts/KoboldCpp%20(KoboldAI%20Lite%20v1.124)%20%E6%B7%B1%E5%BA%A6%E6%B1%89%E5%8C%961.3.user.js))
+> *（注：请确保浏览器已安装 **Tampermonkey 油猴插件**，点击上方链接会自动弹出安装确认界面）*
