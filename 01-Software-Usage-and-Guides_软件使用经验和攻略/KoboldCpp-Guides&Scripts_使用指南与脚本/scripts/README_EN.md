@@ -1,8 +1,8 @@
+# KoboldCpp Web UI Multilingual Translation Userscripts
+
 [简体中文](README.md) | **English** 
 
-#### KoboldCpp Web UI Multilingual Translation Userscripts
-
-This repository hosts Userscripts for the **KoboldCpp** Web UI (http://localhost:5001/) that **can translate the interface into multiple languages** (with comprehensive Simplified Chinese support included). Without modifying any original program files, you can simply download the script and load it into Tampermonkey to translate all options and settings on the web interface. 
+This repository hosts Userscripts for the **KoboldCpp** Web UI (http://localhost:5001/) that **can translate the interface into multiple languages**. Without modifying any original program files, you can simply download the script and load it into Tampermonkey to translate all options and settings on the web interface. 
 
 #### ✨ Key Features
 
