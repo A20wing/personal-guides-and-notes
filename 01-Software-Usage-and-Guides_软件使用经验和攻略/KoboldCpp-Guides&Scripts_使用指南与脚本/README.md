@@ -17,4 +17,4 @@ This folder contains personal summaries of KoboldCpp usage instructions and note
 
 * **[`notes.md`](./notes.md)** - Usage instructions and notes / 使用方法与个人备注
 * **[`scripts/`](./scripts/)** - Custom multilingual Tampermonkey scripts / 自制多语言油猴脚本
-* **[`kaboldcpp设置教程和翻译.txt`](https://github.com/A20wing/personal-guides-and-notes/blob/main/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/kaboldcpp%E8%AE%BE%E7%BD%AE%E6%95%99%E7%A8%8B%E5%92%8C%E7%BF%BB%E8%AF%91.txt)** kaboldcpp设置教程和简易翻译
+* **[`kaboldcpp设置教程和翻译.txt`](https://github.com/A20wing/personal-guides-and-notes/blob/main/01-Software-Usage-and-Guides_%E8%BD%AF%E4%BB%B6%E4%BD%BF%E7%94%A8%E7%BB%8F%E9%AA%8C%E5%92%8C%E6%94%BB%E7%95%A5/KoboldCpp-Guides%26Scripts_%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97%E4%B8%8E%E8%84%9A%E6%9C%AC/kaboldcpp%E8%AE%BE%E7%BD%AE%E6%95%99%E7%A8%8B%E5%92%8C%E7%BF%BB%E8%AF%91.txt)** kaboldcpp建议设置教程和设置翻译、避坑
