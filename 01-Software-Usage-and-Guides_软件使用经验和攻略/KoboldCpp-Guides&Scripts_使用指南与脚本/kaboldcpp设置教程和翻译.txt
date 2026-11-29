@@ -1,0 +1,349 @@
+kabolicpp有几个版本，如果是AMD显卡用Vulkan生成，就下载koboldcpp-nocuda.exe；如果是英伟达N卡就吓到koboldcpp.exe，koboldcpp.exe大几百m都是cuda库
+
+gguf大模型在 https://huggingface.co/ 里搜索和下载，并且推荐 https://huggingface.co/mradermacher 这个库
+
+文字大模型LLM核心设置如下，只需要看第一栏：Quick Launch（快速启动）、第二栏：Hardware（硬件）和第三栏：Context（上下文基础与缓存设置），涉及识图或者带MTP头的则是看看第四栏即可
+
+在16g显存下，推荐Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_XXS.gguf的黑科技量化，占用显存大概12g。其中abliterated是正交投影消融去审技术，方便nsfw；Swift-1.5是特殊量化方式，大幅减少思考token却不怎么降低智商，实现同token下的高文本生成；GSQ-RCO是比UD先进的黎曼流形量化，能保留更多的注意力头和模型智商，尤其是大幅压缩到IQ2~IQ3的范围时
+
+而在6g显存下，我尤其推荐Huihui-Qwen3.5-9B-abliterated.IQ4_XS.gguf 这个也是去审版，并且可以在不爆显存的情况下开16k上下文，非常厉害。如果你的CPU、显卡和主板和我一样都是pcie 4.0，并且显卡是pcie 4.0*16，也可以像我一样开32k上下文
+
+而如果是8g显存但只有pcie 3.0（比如常见的英伟达20系或以内的显卡），抑或是被阉割的pcie4.0*8（实际上速度等同于pcie 3.0*16），那我推荐Huihui-Qwen3.5-9B-abliterated.i1-IQ4_NL.gguf 5.32 GB，它可以在你开高达128k上下文的情况下保持良好的智商
+
+如果是英伟达显卡且是30~40系，可以去尝试Huihui-Qwen3.8-27B-abliterated-Ternary-Bonsai-PTQ1_0.gguf 6.61 GB，这个模型采用了极为先进的量化方式，保留了大部分智商且极度省显存，但传统的llama.cpp无法使用，所以主流的软件包括kaboldcpp都无法运行
+
+gguf大模型最好不要选择带MTP头的，要不然多占用显存不说，如果开启的话还得再占用10-15%显存
+另外推荐稠密模型而不是MoE模型，MoE是服务器为了省电、快速回复用的，消费级显卡和个人工作站如果用MoE的话会发现智商不高，而且要占用宝贵的显存。100B的MoE模型每次大概只有7-14B小专家，但体积却和100B稠密模型一样！
+
+
+顶部标题栏
+
+• KoboldCpp v1.124.2：KoboldCpp 版本 1.124.2
+
+左侧导航栏
+
+• Quick Launch：快速启动（当前选中页面）
+• Hardware：硬件
+• Context：上下文
+• Loaded Files：已加载文件
+• Network：网络
+• Horde Worker：Horde 工作节点（分布式算力共享）
+• Image Gen：图像生成
+• Audio：音频
+• Agent：智能体 / 代理
+• Admin：管理
+• Extra：额外 / 高级选项
+
+一、 第一栏：Quick Launch（快速启动）
+
+这一页直接决定显卡加速和最大上下文：
+
+Backend（后端接口）：amd显卡选 Vulkan ，英伟达N卡选择 Use CUDA
+GPU ID：选择 0 / 自动显示你的显卡
+GPU Layers（GPU 卸载层数）：初始可以-1了解实际上模型有多少层，然后直接改成99，要考的！原始的-1压根无法利用满显存，而99可以强制利用满显存。GPU+CPU混合推理不如纯显卡，而pcie3.0的显卡不应该超过专用显存，否则混合推理也速度极慢
+Use ContextShift（上下文转移）：勾选（长对话达到上限时自动滑动窗口，不用每次重新读全篇，极其省时间）
+Use FlashAttention：勾选（长上下文省显存核心开关）
+Use MMAP：保持未勾选（关闭内存映射，免得占用虚拟内存后生成速度暴跌，不关的话系统是不敢占用到80%内存的，会导致占用虚拟内存，哪怕是M2固态硬盘，生成速度比起内存也不过是0.2T的范围，一旦模型占用虚拟硬盘就是速度暴跌甚至超时错误）
+Force AutoFit（强制自动适配）：必须关闭，这玩意无视层数强制依据显存降低层数，导致显存利用不满和速度大幅降低，不要让软件自作主张把层数分摊到 PCIe 3.0 通道的内存里
+Context Size（上下文长度）：依据显存而定，像qwen3.5~qwen3.8系列有省KV缓存的技术，换算起来，在开了Quantize KV Cache的q8_0 时，大概可以做到500m显存开16k上下文，1g空余显存开32k上下文，可以不断尝试逼近显存大小
+GGUF Text Model：点击 Browse，选中下载好的.gguf
+
+
+二、 第二栏：Hardware（硬件），其他未提到的选项保持默认，调整如下：
+
+No KV offload（禁用 KV 缓存卸载）：保持未勾选（必须把 KV 缓存留在显存里速度才快，这个选项开后读取和生成速度会暴跌）
+Threads（CPU 线程数）：查询到你的cpu物理核心后全部填写，若是没有超线程，则少填写1个核心避免卡顿
+Batch Size（批处理大小）：保持默认512，对于读写速度有提升，当然降低到256后可以减少200m显存占用以便开更高上下文，但读取和生成速度降低20%-30%
+Use mlock：保持未勾选（如果内存大于等于16g，那么建议开启，避免模型留到虚拟内存导致速度暴跌）
+
+另外默认的SplitMode: layer：切分模式：按层切分，多显卡负载分配方式（另外三种模式分别为layer、tensor和row），这里可以解释一下，layer是按层切分，绝大多数显卡和多卡都应该用这个；tensor是按张量切分，用在多张PCIe 4.0/5.0 x16或带NVLink的卡用的，但必须要英伟达的30系或以上，amd的交火不能用在这方面，要不然容易错误；row是按行切分（传统张量），目前已经淘汰，就算是20系多卡也不推荐，老老实实 layer
+
+
+三、 第三栏：Context（上下文基础与缓存设置）— 最关键的一页！
+
+这一栏默认有一项是 f16，如果不改这一项，16K~32K 必爆显存！
+
+Quantize KV Cache（KV 缓存量化精度）：将默认的 f16 拉条到 q8_0！_原因_：默认 f16 是完全不压缩的，开 32K 上下文光缓存就要吃掉接近 4GB 显存，加上 5.2GB 模型直接爆掉 8G 显存。改成 q8_0 后，画质/记忆力几乎 100% 无损，但上下文显存占用直接砍半，稳稳锁死在 8G 显存内。q8_0在尽可能不损失智商的情况下保持了高压缩率，不能再低
+
+Use SmartCache（未勾选）：启用智能缓存（在内存中保留旧上下文快照，减少重新处理时间，会狂占用内存，不推荐）
+Think Effort（思考强度）：默认 default 即可。如果觉得 Qwen3.5 每次回复前都要输出一大段 <think> 思考过程太占上下文，可以把它改成 none / low（或者在聊天软件的 System Prompt 里加 /no_think）
+
+Default Gen Amt: 2048：默认单次生成长度：2048（推荐默认2k或者4k，不推荐超过8k，不然AI说胡话概率提高。改完后还得去5001端口接着改上下文长度才行）
+
+Think Effort: default 选择默认即可，因为模型推理太高也不一定有好结果，而且浪费token，而且必须搭配提升生成程度来进行
+
+
+四、 其他栏（第 4 ~ 11 栏）
+
+Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保持默认，一个字都不用改。
+保存配置防丢失：全部调好后，回到第一栏（Quick Launch）点击底部的 Save Config 保存一个配置文件，以后他每次打开直接点 Load Config 就能一键启动
+
+
+完整翻译参数
+
+• KoboldCpp v1.124.2：KoboldCpp 版本 1.124.2
+
+左侧导航栏
+
+• Quick Launch：快速启动（当前选中页面）
+• Hardware：硬件
+• Context：上下文
+• Loaded Files：已加载文件
+• Network：网络
+• Horde Worker：Horde 工作节点（分布式算力共享）
+• Image Gen：图像生成
+• Audio：音频
+• Agent：智能体 / 代理
+• Admin：管理
+• Extra：额外 / 高级选项
+
+第一栏主界面设置（Quick Launch）
+
+• Backend: Use Vulkan：后端接口：使用 Vulkan
+• GPU ID: 0 / 你的显卡：显卡编号：0 / 你的显卡
+• GPU Layers: -1：GPU 卸载层数：-1（代表自动将所有模型层加载至显卡，但正常为了压榨性能必须填999，不然就会分到共享）
+• Launch Browser（已勾选）：启动浏览器
+• Use ContextShift（已勾选）：启用上下文转移（加速长对话生成）
+• Use FlashAttention（已勾选）：启用 FlashAttention（优化显存与计算速度）
+• Quiet Mode（未勾选）：静默模式
+• Use MMAP（未勾选）：使用内存映射（MMAP）（别开，vulkan下容易报错且卡成ppt，和内存锁定排斥）
+• Remote Tunnel（未勾选）：远程隧道（生成外网访问链接）
+• Force AutoFit（未勾选）：强制自动适配（必须关闭，这玩意无视层数强制依据显存降低层数，导致速度大幅降低）
+• Use Jinja（未勾选）：使用 Jinja 模板
+• Context Size: 16384：上下文长度：16384
+• GGUF Text Model:：GGUF 文本模型：
+• Browse：浏览（选择本地模型文件）
+• HF Search：HF 搜索（从 Hugging Face 搜索下载模型）
+
+底部功能按钮
+
+• Update：更新
+• Save Config：保存配置
+• Load Config：加载配置
+• Get Help：获取帮助
+• Launch：启动
+
+
+
+第二栏硬件设置（Hardware）
+
+• Backend: Use Vulkan：后端接口：使用 Vulkan
+• GPU ID: 0 / 你的显卡：显卡编号：0 / 你的显卡
+• No KV offload（未勾选）：禁用 KV 缓存卸载（不将 KV 缓存放入显存）
+• SplitMode: layer：切分模式：按层切分（多显卡负载分配方式）
+• GPU Layers: -1：GPU 卸载层数：-1（自动将所有层加载至显卡）
+• Tensor Split:（留空）：张量切分（多显卡显存分配比例）
+• Main GPU: -1：主显卡：-1（自动选择主显卡）
+• Threads: 5：CPU 线程数：5
+• Batch Threads:（留空）：批处理线程数（提示词处理阶段使用的线程数）
+• Device Override（留空）：设备覆盖（手动指定计算设备名称）
+• Batch Size: 512：批处理大小：512
+• Physical Batch Size: Match Batch Size：物理批处理大小：与批处理大小一致
+
+勾选框与操作按钮
+
+• Launch Browser（已勾选）：启动浏览器
+• Use MMAP（未勾选）：使用内存映射（MMAP）
+• Debug Mode（未勾选）：调试模式
+• Keep Foreground（未勾选）：保持窗口置顶
+• Use FlashAttention（已勾选）：启用 FlashAttention
+• High Priority（未勾选）：高进程优先级（会导致严重卡顿，需要注意）
+• Use mlock（未勾选）：使用内存锁定（防止系统将模型数据交换到硬盘虚拟内存）
+• Direct I/O（未勾选）：直接 I/O（绕过系统缓存直接读取文件）
+• CLI Terminal Only（未勾选）：仅限命令行终端模式（不显示图形界面）
+• Force AutoFit（未勾选）：强制自动显存/内存适配（防爆显存的，会导致模型溢出到内存给cpu计算，别开）
+• Run Benchmark（蓝色按钮）：运行基准测试（性能测速，但有bug必定闪退，没啥用）
+
+
+
+第三栏上下文基础与缓存设置（Context）
+
+• Use FastForwarding（已勾选）：启用快速前向传输（加速重复前缀的提示词处理）
+• Use ContextShift（已勾选）：启用上下文转移（在对话超出长度限制时无缝滑动窗口，无需重新计算整个历史记录）
+• Allow SWA（已勾选）：允许滑动窗口注意力（Sliding Window Attention）
+• SWA Padding Tokens: 0：SWA 填充词元数：0
+• Use SmartCache（未勾选）：启用智能缓存（在内存中保留旧上下文快照，减少重新处理时间，会狂占用内存，不推荐）
+• Context Size: 16384：上下文长度：16384
+
+生成与提示词参数
+
+• Default Gen Amt: 2048：默认单次生成长度：2048（改完后还得去5001端口接着改上下文长度才行）
+• Prompt Limit: 0：提示词最大长度限制：0（0 代表无限制）
+• Default Params:（留空）：默认采样参数
+• Override（未勾选）：强制覆盖默认参数（建议不开）
+• Custom RoPE Config（未勾选）：自定义 RoPE（旋转位置编码）配置
+• Quantize KV Cache: f16：KV 缓存量化精度：f16（半精度浮点，未压缩）
+
+词元、推理与模型架构高级设置
+
+• No BOS Token（未勾选）：不添加句首词元（Beginning of Sequence）
+• Enable Guidance（未勾选）：启用分类器自由引导（CFG）
+• Use Jinja（未勾选）：使用 Jinja 聊天模板
+• Think Effort: default：思考强度（推理深度）：默认
+• MoE Experts: -1：混合专家（MoE）激活数量：-1（使用模型默认值）
+• MoE CPU Layers: 0：MoE 层卸载至 CPU 数量：0
+• FFN CPU Layers: 0：前馈神经网络（FFN）层卸载至 CPU 数量：0 （没啥用，混合推理一样不如纯显卡）
+• Override KV:（留空）：覆盖键值（KV）元数据
+• Override Tensors:（留空）：覆盖张量分配规则
+• Lazy Tensors: auto：张量延迟加载：自动
+• MoE Cache MiB: 0：MoE 缓存大小（MiB）：0
+
+第四栏Loaded Files（已加载文件） 
+
+主模型与微调文件
+
+• Text Model:（留空）/ Browse / HF Search：文本模型：/ 浏览 / HF 搜索（从 Hugging Face 搜索）
+• Text Lora:（留空）/ Browse：文本 LoRA（微调权重文件）：/ 浏览
+• Multiplier: 1.0：权重乘数（LoRA 生效强度）：1.0
+
+多模态视觉（识图）设置
+
+• Mmproj File:（留空）/ Browse：多模态投影文件（用于支持图像识别功能的模型）：/ 浏览
+• Vision MaxRes: 1024：视觉最大分辨率：1024
+• V.Min/Max Tok: -1 / -1：视觉最小/最大词元（Token）数：-1 / -1（-1 代表使用默认设置）
+• V.Force CPU（未勾选）：视觉编码器强制使用 CPU 运行（Use CPU for mmproj）
+
+投机采样（加速生成）与嵌入模型
+
+• Draft Model:（留空）/ Browse：草稿模型（用于投机解码加速的小模型）：/ 浏览
+• Draft Amount: 4：草稿生成词元数量：4 （针对MTP依旧有效，MTP建议改成2到3，要不然错误率较高）
+• Splits:（留空）：模型切分设置
+• Layers: 999：草稿模型 GPU 卸载层数：999
+• Use MTP（未勾选）：启用多词元预测（Multi-Token Prediction）（但会提升10-15%模型体积显存占用，生成速度提升一般）
+• Embeds Model:（留空）/ Browse：文本嵌入（Embedding）模型（用于 RAG 知识库检索等）：/ 浏览
+• ECtx: 4096：嵌入模型上下文长度：4096
+• GPU（未勾选）：嵌入模型使用 GPU 运行
+
+存档、模板与其他路径设置
+
+• Preload Story:（留空）/ Browse：预加载故事存档文件：/ 浏览
+• Enable Server Side SaveData File（未勾选）：启用服务器端存档数据文件
+• MCP JSON:（留空）/ Browse：MCP（模型上下文协议）配置文件：/ 浏览
+• Chat Adapter: AutoGuess / Browse / Pick Premade：对话适配器（提示词格式模板）：自动识别 / 浏览 / 选择预设模板
+• Jinja Template:（留空）/ Browse：Jinja 聊天模板文件：/ 浏览
+• Download Dir:（留空）/ Browse：模型下载目录：/ 浏览
+• Allow Launch Without Models（未勾选）：允许在不加载任何模型的情况下启动程序
+
+
+第五栏Network基础网络与功能开关
+
+• Host:（留空）：主机地址（监听的 IP 地址，留空通常默认监听所有地址）
+• Port: 5001：端口号：5001
+• Remote Tunnel（未勾选）：远程隧道（生成外网访问链接，方便手机或其他设备远程连接）
+• Quiet Mode（未勾选）：静默模式（不在控制台日志中打印网络请求详情）
+• NoCertify Mode (Insecure)（未勾选）：跳过证书验证模式（不安全，用于忽略 SSL 证书错误）
+• Shared Multiplayer（未勾选）：共享多人模式（允许多个用户同时连接并共同编辑同一个对话/故事）
+• Enable WebSearch（未勾选）：启用网络搜索功能
+
+安全证书与访问密码
+
+• SSL Cert:（留空）/ Browse：SSL 证书文件路径：/ 浏览
+• SSL Key:（留空）/ Browse：SSL 私钥文件路径：/ 浏览
+• Password:（留空）：访问密码（为接口或远程连接设置密码保护）
+
+并发与请求限制
+
+• Queue Limit: 10：请求队列上限：10（最多允许排队等待处理的请求数量）
+• Max Req. Size (MB): 32：单次请求最大体积（MB）：32
+• IP Rate Limiter (s): 0：单 IP 请求频率限制（秒）：0（0 代表不限制冷却时间）
+• Request Timeout (s): 600：请求超时时间（秒）：600
+• Parallel Requests: 1：并行请求数：1（同时处理的最大对话批次数，调高会显著增加显存占用）
+
+分布式计算（RPC）设置
+
+• RPC Mode: disabled：RPC（远程过程调用）模式：已禁用
+• RPC is disabled and will not be used：提示信息——RPC 已禁用且不会被使用（该功能用于将多台电脑的显卡算力合并运行同一个大模型）
+
+第六栏Horde 工作节点设置（Horde Worker）
+
+• Horde:：Horde 分布式算力网络：
+• Configure for Horde（未勾选）：为 Horde 进行配置（勾选后会展开 API 密钥、工作节点名称等具体设置，用于将本地显卡算力共享给 AI Horde 社区网络以赚取积分）
+
+
+第七栏Image Gen（图像生成） 
+
+基础图像模型与性能参数
+
+• Image Model:（留空）/ Browse：图像生成模型（如 Stable Diffusion / Flux 等模型文件）：/ 浏览
+• Compress Weights: off：权重压缩：关闭（可在生图时量化模型权重以节省显存）
+• ImgThreads: 5：图像生成线程数：5
+• ImgGPU: main：图像生成使用的显卡：主显卡
+• Clamp Resolution (Hard): 0：最大分辨率硬限制：0（0 代表不限制，超过此数值将强制拦截）
+• (Soft): 0：最大分辨率软限制：0（超过此数值将按比例自动缩放）
+• Runtime LoRAs（未勾选）：运行时动态加载 LoRA（允许在生成时通过提示词动态调用 LoRA）
+
+LoRA 与辅助组件文件
+
+• Image LoRAs:（留空）/ Browse：图像 LoRA 模型文件：/ 浏览
+• Multiplier: 1.0：权重乘数（LoRA 生效强度）：1.0
+• Image LLM:（留空）/ Browse：图像大语言模型（用于 Flux.2 / Sana 等依赖 LLM 编码提示词的新架构模型）：/ 浏览
+• Clip-1 File:（留空）/ Browse：CLIP-1 文本编码器文件：/ 浏览
+• Clip-2 File:（留空）/ Browse：CLIP-2 文本编码器文件（常用于 SDXL 或 Flux）：/ 浏览
+• PhotoMaker:（留空）/ Browse：PhotoMaker 模型文件（用于人像特征保持）：/ 浏览
+• Upscaler:（留空）/ Browse：图像放大（超分辨率）模型文件：/ 浏览
+• Image VAE:（留空）/ Browse：图像 VAE（变分自编码器，用于改善色彩与细节）：/ 浏览
+• Audio VAE:（留空）/ Browse：音频 VAE 文件（用于多模态音视频生成模型）：/ 浏览
+
+显存优化与底层加速设置
+
+• Automatic VAE (TAE SD)（未勾选）：使用自动轻量级 VAE（TAESD，速度极快且几乎不占显存）
+• Conv2D Direct: off：直接二维卷积（Conv2D Direct）：关闭
+• VAE Tiling Threshold: 512：VAE 分块解码阈值：512（生成大于此尺寸的图片时分块处理以防爆显存）
+• SD Flash Attention（未勾选）：启用 Stable Diffusion Flash Attention 加速
+• Model Offload（未勾选）：模型显存卸载（空闲时将生图模型移出显存，与大语言模型共用显卡时建议开启）
+• VAE dev: main：VAE 运行设备：主显卡
+• CLIP dev: CPU：CLIP 编码器运行设备：CPU（放在 CPU 上可为生图主模型腾出更多显存）
+• VRAM Limiter (MB):（留空）：显存上限限制（MB）
+
+
+第八栏Audio（音频）
+
+语音识别（STT）设置
+
+• Audio Transcription:（留空）/ Browse：音频转录模型（语音转文字，通常用于加载 Whisper 等模型）：/ 浏览
+
+文本转语音（TTS）设置
+
+• TTS Model (Text-To-Speech):（留空）/ Browse：TTS 文本转语音模型（用于将 AI 回复朗读出来，如 OuteTTS、Kokoro 等模型）：/ 浏览
+• TTS Threads: 5：TTS 线程数：5
+• TTS Max Tokens: 4096：TTS 最大词元（Token）数：4096
+• TTS Use GPU（未勾选）：TTS 使用 GPU 加速
+• WavTokenizer Model (Required for some models):（留空）/ Browse：WavTokenizer 音频编解码模型（部分语音模型必须加载此文件才能还原声音）：/ 浏览
+• TTS Voices Dir:（留空）/ Browse：TTS 语音音色目录（存放参考音频或预设音色文件的文件夹）：/ 浏览
+
+音乐生成（Music Gen）模型设置
+
+• MusicLLM:（留空）/ Browse：音乐大语言模型（用于生成音乐乐谱或控制序列，如 ACE-Step 等架构）：/ 浏览
+• MusicEmbeds:（留空）/ Browse：音乐嵌入模型（用于理解歌词或音乐风格提示词）：/ 浏览
+• MusicDiffuser:（留空）/ Browse：音乐扩散模型（用于生成音频波形细节）：/ 浏览
+• MusicVAE:（留空）/ Browse：音乐 VAE（变分自编码器，用于音频特征的压缩与解码）：/ 浏览
+• Music Low VRAM（未勾选）：音乐生成低显存模式（开启后可减少生曲时的显存占用）
+
+
+第九栏智能体设置（Agent）
+
+• Launch KoboldCpp Agent（未勾选）：启动 KoboldCpp 智能体（开启后允许 AI 自动执行多步任务、调用工具或进行自主推理操作）
+• Load Agent Session:（留空）/ Browse：加载智能体会话文件：/ 浏览（用于载入之前保存的智能体任务进度或会话记录）
+左侧菜单只剩下 Admin 和 Extra 两个页面了，如果还需要继续提取并翻译，随时发送下一张截图即可。
+
+
+第十栏
+Admin（管理）
+管理功能与安全设置（Admin）
+
+• Enable Model Administration（未勾选）：启用模型管理（允许通过网页前端界面远程切换或管理加载的模型，无需重启程序）
+• Admin Password:（留空）：管理员密码（用于保护模型切换及管理界面的访问权限）
+• Config Directory (Required):（留空）/ Browse：配置文件目录（必填）：/ 浏览（存放可供网页端切换的各种模型预设 .kcpps 配置文件的文件夹）
+• Base config .kcpps (Optional, for reloading):（留空）/ Browse：基础 .kcpps 配置文件（可选，用于重载）：/ 浏览（当卸载当前模型后，用于恢复默认设定的基准配置文件）
+• Auto Unload Timeout: 0：自动卸载超时时间：0（单位通常为秒或分钟，空闲超过设定时间后自动卸载模型以释放显存，0 代表永不自动卸载）
+• SingleInstance Mode（未勾选）：单实例模式（限制同时只能运行一个模型配置实例，防止多模型冲突）
+
+
+第11栏Extra（额外 / 高级工具）
+
+实用工具与文件操作（Extra）
+
+• Extract KoboldCpp Files / Unpack KoboldCpp To Folder：解压 KoboldCpp 文件 / 将 KoboldCpp 解包到文件夹（将单文件程序内部的依赖库与组件释放到本地目录，可加快后续启动速度或方便手动替换后端组件）
+• Export as .kcppt template / Generate LaunchTemplate：导出为 .kcppt 模板 / 生成启动模板（将当前参数打包生成可分享的启动模板文件，方便一键导入预设）
+• Analyze GGUF/Safetensors File / Analyze Model：分析 GGUF / Safetensors 文件 / 分析模型（读取并查看模型文件的架构、层数、量化类型及元数据信息）
+• File Extensions Handler / Register / Unregister：文件扩展名关联处理 / 注册 / 取消注册（将 .kcpps 等专属配置文件关联到 KoboldCpp，实现双击文件直接启动）
