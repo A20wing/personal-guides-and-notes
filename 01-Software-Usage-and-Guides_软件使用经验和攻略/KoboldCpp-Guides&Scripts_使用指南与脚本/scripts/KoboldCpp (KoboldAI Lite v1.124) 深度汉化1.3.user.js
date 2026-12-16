@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name         KoboldCpp (KoboldAI Lite v1.124) 全量深度汉化 稳定版
+// @name         KoboldCpp (KoboldAI Lite v1.126) 全量深度汉化 稳定版
 // @namespace    https://github.com/A20wing/personal-guides-and-notes
 // @version      1.3
-// @description  彻底修复报错，完整汉化 KoboldAI Lite v1.124 所有菜单、按钮与设置项。原作者发布页：https://github.com/A20wing/personal-guides-and-notes
+// @description  彻底修复报错，完整汉化 KoboldAI Lite 所有菜单、按钮与设置项。原作者发布页：https://github.com/A20wing/personal-guides-and-notes
 // @author       A20wing
 // @copyright    2026, A20wing (https://github.com/A20wing)
 // @license      All Rights Reserved (禁止未经授权搬运、修改或二次发布)
-// @homepageURL  https://github.com/A20wing/personal-guides-and-notes
+// @homepageURL  https://github.com/A20wing/KoboldCpp-Translation
 // @supportURL   https://github.com/A20wing/personal-guides-and-notes/issues
 // @match        http://localhost:5001/*
 // @match        http://127.0.0.1:*/*
