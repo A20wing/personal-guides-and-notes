@@ -1,11 +1,11 @@
 // ==UserScript==
-// @name         KoboldCpp (KoboldAI Lite v1.126) Script de traducción al español
+// @name         KoboldCpp (KoboldAI Lite v1.126) Script de traduction française
 // @namespace    https://github.com/A20wing/personal-guides-and-notes
 // @version      1.3
-// @description  Corrección completa de errores y traducción integral de todos los menús, botones y ajustes de KoboldAI Lite . Página original del autor: https://github.com/A20wing/personal-guides-and-notes
+// @description  Correction complète des erreurs et traduction intégrale de tous les menus, boutons et paramètres de KoboldAI Lite . Page de l'auteur original : https://github.com/A20wing/personal-guides-and-notes
 // @author       A20wing
 // @copyright    2026, A20wing (https://github.com/A20wing)
-// @license      All Rights Reserved (Prohibida la copia, modificación o republicación sin autorización)
+// @license      All Rights Reserved (Reproduction, modification ou republication non autorisée interdite)
 // @homepageURL  https://github.com/A20wing/KoboldCpp-Translation
 // @supportURL   https://github.com/A20wing/personal-guides-and-notes/issues
 // @match        http://localhost:5001/*
