@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name         KoboldCpp (KoboldAI Lite v1.124) 日本語翻訳スクリプト
+// @name         KoboldCpp (KoboldAI Lite v1.126) 日本語翻訳スクリプト
 // @namespace    https://github.com/A20wing/personal-guides-and-notes
 // @version      1.3
-// @description  エラーを完全に修正し、KoboldAI Lite v1.124 のすべてのメニュー、ボタン、設定項目を完全翻訳。原作者公開ページ：https://github.com/A20wing/personal-guides-and-notes
+// @description  エラーを完全に修正し、KoboldAI Lite のすべてのメニュー、ボタン、設定項目を完全翻訳。原作者公開ページ：https://github.com/A20wing/personal-guides-and-notes
 // @author       A20wing
 // @copyright    2026, A20wing (https://github.com/A20wing)
 // @license      All Rights Reserved (無断転載・改変・再配布禁止)
-// @homepageURL  https://github.com/A20wing/personal-guides-and-notes
+// @homepageURL  https://github.com/A20wing/KoboldCpp-Translation
 // @supportURL   https://github.com/A20wing/personal-guides-and-notes/issues
 // @match        http://localhost:5001/*
 // @match        http://127.0.0.1:*/*
