@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name         KoboldCpp (KoboldAI Lite v1.124) Скрипт русского перевода
+// @name         KoboldCpp (KoboldAI Lite v1.126) Скрипт русского перевода
 // @namespace    https://github.com/A20wing/personal-guides-and-notes
 // @version      1.3
-// @description  Полное исправление ошибок, полный перевод всех меню, кнопок и настроек KoboldAI Lite v1.124. Страница оригинального автора: https://github.com/A20wing/personal-guides-and-notes
+// @description  Полное исправление ошибок, полный перевод всех меню, кнопок и настроек KoboldAI Lite . Страница оригинального автора: https://github.com/A20wing/personal-guides-and-notes
 // @author       A20wing
 // @copyright    2026, A20wing (https://github.com/A20wing)
 // @license      All Rights Reserved (Несанкционированное копирование, изменение или повторная публикация запрещены)
-// @homepageURL  https://github.com/A20wing/personal-guides-and-notes
+// @homepageURL  https://github.com/A20wing/KoboldCpp-Translation
 // @supportURL   https://github.com/A20wing/personal-guides-and-notes/issues
 // @match        http://localhost:5001/*
 // @match        http://127.0.0.1:*/*
