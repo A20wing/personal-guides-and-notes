@@ -1,14 +1,25 @@
-kabolicpp有几个版本，如果是AMD显卡用Vulkan生成，就下载koboldcpp-nocuda.exe；如果是英伟达N卡就吓到koboldcpp.exe，koboldcpp.exe大几百m都是cuda库
+kaboldcpp有几个版本，如果是AMD显卡用Vulkan生成，就下载koboldcpp-nocuda.exe；如果是英伟达N卡就下载koboldcpp.exe，koboldcpp.exe大几百m都是cuda库
 
 gguf大模型在 https://huggingface.co/ 里搜索和下载，并且推荐 https://huggingface.co/mradermacher 这个库
 
 文字大模型LLM核心设置如下，只需要看第一栏：Quick Launch（快速启动）、第二栏：Hardware（硬件）和第三栏：Context（上下文基础与缓存设置），涉及识图或者带MTP头的则是看看第四栏即可
 
-在16g显存下，推荐Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_XXS.gguf的黑科技量化，占用显存大概12g。其中abliterated是正交投影消融去审技术，方便nsfw；Swift-1.5是特殊量化方式，大幅减少思考token却不怎么降低智商，实现同token下的高文本生成；GSQ-RCO是比UD先进的黎曼流形量化，能保留更多的注意力头和模型智商，尤其是大幅压缩到IQ2~IQ3的范围时
+注意，只有abliterated才是完全去审查，he和什么加强版he都没用，聊不了色色
 
-而在6g显存下，我尤其推荐Huihui-Qwen3.5-9B-abliterated.IQ4_XS.gguf 这个也是去审版，并且可以在不爆显存的情况下开16k上下文，非常厉害。如果你的CPU、显卡和主板和我一样都是pcie 4.0，并且显卡是pcie 4.0*16，也可以像我一样开32k上下文
+在16g显存下，推荐Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_XXS.gguf的黑科技量化（或者IQ3_S的此黑科技版本），占用显存大概12g。其中abliterated是正交投影消融去审技术，方便nsfw；Swift-1.5是特殊量化方式，大幅减少思考token却不怎么降低智商，实现同token下的高文本生成；GSQ-RCO是比UD先进的黎曼流形量化，能保留更多的注意力头和模型智商，尤其是大幅压缩到IQ2~IQ3的范围时
 
-而如果是8g显存但只有pcie 3.0（比如常见的英伟达20系或以内的显卡），抑或是被阉割的pcie4.0*8（实际上速度等同于pcie 3.0*16），那我推荐Huihui-Qwen3.5-9B-abliterated.i1-IQ4_NL.gguf 5.32 GB，它可以在你开高达128k上下文的情况下保持良好的智商
+4g显存下丐版推荐Qwen3.5-4B-Abliterated-Full.IQ4_XS.gguf 2.57g （注意不带i1的版本，作者原生）或者Huihui-Qwen3.5-9B-abliterated.i1-IQ2_XXS.gguf 2.86g，前者智商更好一些，后者懂得更多更能聊nsfw
+当然也可以Huihui-Qwen3.5-9B-abliterated.i1-IQ2_S.gguf 3.21g尝试一下有没有爆显存，如果速度很慢只有3T/s，那就是爆了。如果爆了就换回上面说的4b iq4_xs或者9b iq2_xxs
+
+而在6g显存下，我尤其推荐Huihui-Qwen3.5-9B-abliterated.IQ4_XS.gguf 5.1g 这个也是去审版，并且可以在不爆显存的情况下开16k上下文，非常厉害。如果你的CPU、显卡和主板和我一样都是pcie 4.0，并且显卡是pcie 4.0*16，也可以像我一样开32k上下文，稳妥起见建议先开8-16k尝试，速度应该在25-40T范围内，视你显卡而定。另外避坑Huihui-Qwen3.5-9B-abliterated-i1.IQ4_XS.gguf 5.07g，这个i1版本的读取和生成速度降低了我30%，并且容易驱动超时报错，除非注册表改TdrDelay为60秒，这样才能正常运行；但它智商我拆包后，还不如不带i1的那个5.1g版本，因为不带i1的版本里面有q5_k保护，速度比它快不少
+
+推荐下载https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF/tree/main，这里的IQ4XS，实测有优化过注意力层
+
+不要迷信imatrix，因为它只是对英文进行校正，而且是mradermacher这种作者的自动化生成i1，压根不如原来huihui的作品和注意力头保留
+
+而如果是8g显存但只有pcie 3.0（比如常见的英伟达20系或以内的显卡），亦或是被阉割的pcie4.0*8（实际上速度等同于pcie 3.0*16），那我推荐Huihui-Qwen3.5-9B-abliterated-GGUF 5.63 GB，它可以在你开高达128k上下文（初始建议调成64-80k尝试）的情况下保持良好的智商。但需要注意的是，如果是580这种老GCN框架显卡，请询问ai能否正常使用Vulkan推理
+
+gguf大模型，每级q的注意力是2^q(n),比如说q2就是2^2也就是四只眼看数据，q4就是2^4也就是16只眼看数据，但舒适区就是q4（或者IQ4），后面跟的XS或者NL就是保护智商（脑子）的程度，基本上越大越好，但也得考虑体积和q的量化，不要爆显存。并不是眼睛越多越好，参数就那么大，参数不够的情况下，你就是换几百只眼也看不出花来
 
 如果是英伟达显卡且是30~40系，可以去尝试Huihui-Qwen3.8-27B-abliterated-Ternary-Bonsai-PTQ1_0.gguf 6.61 GB，这个模型采用了极为先进的量化方式，保留了大部分智商且极度省显存，但传统的llama.cpp无法使用，所以主流的软件包括kaboldcpp都无法运行
 
@@ -45,6 +56,7 @@ Use ContextShift（上下文转移）：勾选（长对话达到上限时自动�
 Use FlashAttention：勾选（长上下文省显存核心开关）
 Use MMAP：保持未勾选（关闭内存映射，免得占用虚拟内存后生成速度暴跌，不关的话系统是不敢占用到80%内存的，会导致占用虚拟内存，哪怕是M2固态硬盘，生成速度比起内存也不过是0.2T的范围，一旦模型占用虚拟硬盘就是速度暴跌甚至超时错误）
 Force AutoFit（强制自动适配）：必须关闭，这玩意无视层数强制依据显存降低层数，导致显存利用不满和速度大幅降低，不要让软件自作主张把层数分摊到 PCIe 3.0 通道的内存里
+Use Jinja（未勾选）：使用 Jinja 模板（如果要大模型调用工具则必须开启）
 Context Size（上下文长度）：依据显存而定，像qwen3.5~qwen3.8系列有省KV缓存的技术，换算起来，在开了Quantize KV Cache的q8_0 时，大概可以做到500m显存开16k上下文，1g空余显存开32k上下文，可以不断尝试逼近显存大小
 GGUF Text Model：点击 Browse，选中下载好的.gguf
 
@@ -68,7 +80,7 @@ Quantize KV Cache（KV 缓存量化精度）：将默认的 f16 拉条到 q8_0�
 Use SmartCache（未勾选）：启用智能缓存（在内存中保留旧上下文快照，减少重新处理时间，会狂占用内存，不推荐）
 Think Effort（思考强度）：默认 default 即可。如果觉得 Qwen3.5 每次回复前都要输出一大段 <think> 思考过程太占上下文，可以把它改成 none / low（或者在聊天软件的 System Prompt 里加 /no_think）
 
-Default Gen Amt: 2048：默认单次生成长度：2048（推荐默认2k或者4k，不推荐超过8k，不然AI说胡话概率提高。改完后还得去5001端口接着改上下文长度才行）
+Default Gen Amt: 2048：默认单次生成长度：2048（推荐默认2k或者4k，不推荐超过8k，不然AI说胡话概率提高。改完后还得去5001端口接着改上下文长度才行，而且似乎会占用上下文总额，比如说24k上下文开4k生成，那么读取最多也就20k）
 
 Think Effort: default 选择默认即可，因为模型推理太高也不一定有好结果，而且浪费token，而且必须搭配提升生成程度来进行
 
@@ -79,9 +91,9 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 保存配置防丢失：全部调好后，回到第一栏（Quick Launch）点击底部的 Save Config 保存一个配置文件，以后他每次打开直接点 Load Config 就能一键启动
 
 
-完整翻译参数
+顶部标题栏
 
-• KoboldCpp v1.124.2：KoboldCpp 版本 1.124.2
+• KoboldCpp v1.126.2：KoboldCpp 版本 1.126.2
 
 左侧导航栏
 
@@ -93,14 +105,14 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • Horde Worker：Horde 工作节点（分布式算力共享）
 • Image Gen：图像生成
 • Audio：音频
-• Agent：智能体 / 代理
+•:Agent：智能体 / 代理
 • Admin：管理
 • Extra：额外 / 高级选项
 
 第一栏主界面设置（Quick Launch）
 
 • Backend: Use Vulkan：后端接口：使用 Vulkan
-• GPU ID: 0 / 你的显卡：显卡编号：0 / 你的显卡
+• GPU ID: 0 / 你的显卡型号：显卡编号：0 / 你的显卡型号
 • GPU Layers: -1：GPU 卸载层数：-1（代表自动将所有模型层加载至显卡，但正常为了压榨性能必须填999，不然就会分到共享）
 • Launch Browser（已勾选）：启动浏览器
 • Use ContextShift（已勾选）：启用上下文转移（加速长对话生成）
@@ -109,7 +121,7 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • Use MMAP（未勾选）：使用内存映射（MMAP）（别开，vulkan下容易报错且卡成ppt，和内存锁定排斥）
 • Remote Tunnel（未勾选）：远程隧道（生成外网访问链接）
 • Force AutoFit（未勾选）：强制自动适配（必须关闭，这玩意无视层数强制依据显存降低层数，导致速度大幅降低）
-• Use Jinja（未勾选）：使用 Jinja 模板
+• Use Jinja（未勾选）：使用 Jinja 模板（如果要大模型调用工具则必须开启）
 • Context Size: 16384：上下文长度：16384
 • GGUF Text Model:：GGUF 文本模型：
 • Browse：浏览（选择本地模型文件）
@@ -128,7 +140,8 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 第二栏硬件设置（Hardware）
 
 • Backend: Use Vulkan：后端接口：使用 Vulkan
-• GPU ID: 0 / 你的显卡：显卡编号：0 / 你的显卡
+• GPU ID: 0 / 你的显卡型号 ：显卡编号：0 / 你的显卡型号
+
 • No KV offload（未勾选）：禁用 KV 缓存卸载（不将 KV 缓存放入显存）
 • SplitMode: layer：切分模式：按层切分（多显卡负载分配方式）
 • GPU Layers: -1：GPU 卸载层数：-1（自动将所有层加载至显卡）
@@ -137,7 +150,7 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • Threads: 5：CPU 线程数：5
 • Batch Threads:（留空）：批处理线程数（提示词处理阶段使用的线程数）
 • Device Override（留空）：设备覆盖（手动指定计算设备名称）
-• Batch Size: 512：批处理大小：512
+• Batch Size: 512：批处理大小：512 
 • Physical Batch Size: Match Batch Size：物理批处理大小：与批处理大小一致
 
 勾选框与操作按钮
@@ -146,10 +159,11 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • Use MMAP（未勾选）：使用内存映射（MMAP）
 • Debug Mode（未勾选）：调试模式
 • Keep Foreground（未勾选）：保持窗口置顶
+• No Op offload（未勾选）：禁用算子卸（保持默认未勾选即可）
 • Use FlashAttention（已勾选）：启用 FlashAttention
 • High Priority（未勾选）：高进程优先级（会导致严重卡顿，需要注意）
 • Use mlock（未勾选）：使用内存锁定（防止系统将模型数据交换到硬盘虚拟内存）
-• Direct I/O（未勾选）：直接 I/O（绕过系统缓存直接读取文件）
+• Direct I/O（未勾选）：直接 I/O（绕过系统缓存直接读取文件，但容易导致错误和崩溃）
 • CLI Terminal Only（未勾选）：仅限命令行终端模式（不显示图形界面）
 • Force AutoFit（未勾选）：强制自动显存/内存适配（防爆显存的，会导致模型溢出到内存给cpu计算，别开）
 • Run Benchmark（蓝色按钮）：运行基准测试（性能测速，但有bug必定闪退，没啥用）
@@ -161,7 +175,7 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • Use FastForwarding（已勾选）：启用快速前向传输（加速重复前缀的提示词处理）
 • Use ContextShift（已勾选）：启用上下文转移（在对话超出长度限制时无缝滑动窗口，无需重新计算整个历史记录）
 • Allow SWA（已勾选）：允许滑动窗口注意力（Sliding Window Attention）
-• SWA Padding Tokens: 0：SWA 填充词元数：0
+• SWA Padding Tokens: 0：SWA 填充词元数：0 
 • Use SmartCache（未勾选）：启用智能缓存（在内存中保留旧上下文快照，减少重新处理时间，会狂占用内存，不推荐）
 • Context Size: 16384：上下文长度：16384
 
@@ -185,8 +199,10 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • FFN CPU Layers: 0：前馈神经网络（FFN）层卸载至 CPU 数量：0 （没啥用，混合推理一样不如纯显卡）
 • Override KV:（留空）：覆盖键值（KV）元数据
 • Override Tensors:（留空）：覆盖张量分配规则
-• Lazy Tensors: auto：张量延迟加载：自动
+• Lazy Tensors: auto：张量延迟加载：自动（最好保持默认，关闭容易导致错误和崩溃）
 • MoE Cache MiB: 0：MoE 缓存大小（MiB）：0
+• Jinja Thinking ：用于向支持思维链的 Jinja 模板直接传递开关变量，控制模型是否生成思考过程，默认、true或者false
+• Jinja Kwargs：对应命令行 --jinja_kwargs，允许标准 JSON对象（字典）向 Jinja 聊天模板传入额外自定义模板变量
 
 第四栏Loaded Files（已加载文件） 
 
@@ -254,11 +270,13 @@ Loaded Files / Network / Image Gen / Audio / Agent / Admin / Extra：全部保�
 • RPC Mode: disabled：RPC（远程过程调用）模式：已禁用
 • RPC is disabled and will not be used：提示信息——RPC 已禁用且不会被使用（该功能用于将多台电脑的显卡算力合并运行同一个大模型）
 
-第六栏Horde 工作节点设置（Horde Worker）
+第六栏Horde 工作节点设置（改名 Online Worker ，因现在不仅支持老牌的AI Horde，还接入了新的同类平台）
 
-• Horde:：Horde 分布式算力网络：
+• AI Horde Worker：Horde 分布式算力网络：
 • Configure for Horde（未勾选）：为 Horde 进行配置（勾选后会展开 API 密钥、工作节点名称等具体设置，用于将本地显卡算力共享给 AI Horde 社区网络以赚取积分）
 
+• BeaverNet Worker：免费、志愿者众包式大模型算力共享平台
+• Enable BeaverNet Worker（未勾选）：
 
 第七栏Image Gen（图像生成） 
 
@@ -308,7 +326,7 @@ LoRA 与辅助组件文件
 • TTS Threads: 5：TTS 线程数：5
 • TTS Max Tokens: 4096：TTS 最大词元（Token）数：4096
 • TTS Use GPU（未勾选）：TTS 使用 GPU 加速
-• WavTokenizer Model (Required for some models):（留空）/ Browse：WavTokenizer 音频编解码模型（部分语音模型必须加载此文件才能还原声音）：/ 浏览
+•:WavTokenizer Model (Required for some models):（留空）/ Browse：WavTokenizer 音频编解码模型（部分语音模型必须加载此文件才能还原声音）：/ 浏览
 • TTS Voices Dir:（留空）/ Browse：TTS 语音音色目录（存放参考音频或预设音色文件的文件夹）：/ 浏览
 
 音乐生成（Music Gen）模型设置
@@ -347,3 +365,6 @@ Admin（管理）
 • Export as .kcppt template / Generate LaunchTemplate：导出为 .kcppt 模板 / 生成启动模板（将当前参数打包生成可分享的启动模板文件，方便一键导入预设）
 • Analyze GGUF/Safetensors File / Analyze Model：分析 GGUF / Safetensors 文件 / 分析模型（读取并查看模型文件的架构、层数、量化类型及元数据信息）
 • File Extensions Handler / Register / Unregister：文件扩展名关联处理 / 注册 / 取消注册（将 .kcpps 等专属配置文件关联到 KoboldCpp，实现双击文件直接启动）
+
+作者：A20wing
+编写不易，转载请标明作者，为了大家方便复制粘贴故而用txt格式，谢谢
